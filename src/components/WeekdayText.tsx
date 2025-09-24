@@ -2,7 +2,7 @@ import React, { FC, useContext } from 'react';
 import { View, Text, StyleSheet, ViewStyle, TextStyle } from 'react-native';
 
 import { getWeekdays } from '../utils/constants';
-import { ConfigsContext, ThemeContext, LocaleContext } from './TimeTable';
+import { ConfigsContext, LocaleContext } from './TimeTable';
 
 const WeekdayText: FC<{
   textStyles: ViewStyle & TextStyle;
@@ -10,13 +10,12 @@ const WeekdayText: FC<{
   textHighlightStyles: TextStyle;
 }> = ({ textStyles, cellStyles, textHighlightStyles }) => {
   const configs = useContext(ConfigsContext);
-  const theme = useContext(ThemeContext);
   const locale = useContext(LocaleContext);
   const { cellWidth, numOfDays } = configs;
   const weekdays = getWeekdays(locale);
   const currentDay = new Date();
   const currentWeekday = currentDay.getDay() ? currentDay.getDay() : 7;
-  const styles = getStyles({ cellWidth, theme });
+  const styles = getStyles({ cellWidth });
 
   return (
     <>
