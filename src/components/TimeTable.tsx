@@ -1,9 +1,16 @@
 import React, { createContext, FC, useRef } from 'react';
-import { View, StyleSheet, ScrollView, ViewStyle } from 'react-native';
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  ViewStyle,
+  TextStyle,
+} from 'react-native';
 
 import EventCard from './EventCard';
 import TimeIndicator from './TimeIndicator';
-import { EVENT_COLORS, THEME } from '../utils/constants';
+import { EVENT_COLORS, THEME, DEFAULT_LOCALE } from '../utils/constants';
+import type { LocaleKey } from '../utils/constants';
 import TimeTableTicks from './TimeTableTicks';
 import WeekdayText from './WeekdayText';
 import type { Configs, EventGroup, Event } from '../types';
@@ -22,11 +29,19 @@ type TimeTableProps = {
   disableTicker?: boolean;
   contentContainerStyle?: ViewStyle;
   theme?: Partial<typeof THEME>;
+  weekdayStyles?: ViewStyle;
+  weekdayTextStyles?: TextStyle;
+  weekdayCellStyles?: ViewStyle;
+  weekdayTextHighlightStyles?: TextStyle;
+  showBorder?: boolean;
+  locale?: LocaleKey;
 };
 
 export const ThemeContext = createContext<typeof THEME>(null);
 
 export const ConfigsContext = createContext<Configs>(null);
+
+export const LocaleContext = createContext<LocaleKey>(DEFAULT_LOCALE);
 
 const TimeTable: FC<TimeTableProps> = ({
   events,
@@ -39,6 +54,12 @@ const TimeTable: FC<TimeTableProps> = ({
   eventColors = EVENT_COLORS,
   configs: propConfigs,
   theme: propTheme,
+  weekdayStyles,
+  weekdayCellStyles,
+  weekdayTextStyles,
+  weekdayTextHighlightStyles,
+  showBorder,
+  locale = DEFAULT_LOCALE,
 }) => {
   const weekdayScrollRef = useRef<null | ScrollView>(null);
   const courseHorizontalScrollRef = useRef<null | ScrollView>(null);
@@ -85,65 +106,72 @@ const TimeTable: FC<TimeTableProps> = ({
   return (
     <ConfigsContext.Provider value={configs}>
       <ThemeContext.Provider value={theme}>
-        <View style={contentContainerStyle}>
-          {!disableHeader && (
-            <View style={[styles.weekdayRow, headerStyle]}>
-              <View style={styles.placeholder} />
-              <ScrollView
-                scrollEnabled={false}
-                ref={weekdayScrollRef}
-                horizontal
-                showsHorizontalScrollIndicator={false}
-              >
-                <WeekdayText />
-              </ScrollView>
-            </View>
-          )}
-          <ScrollView
-            ref={courseVerticalScrollRef}
-            contentContainerStyle={styles.courseContainer}
-            showsVerticalScrollIndicator={false}
-            onContentSizeChange={() => {
-              if (earlistGrid !== numOfHours) {
-                courseVerticalScrollRef?.current?.scrollTo({
-                  y: earlistGrid * cellHeight,
-                });
-              }
-            }}
-          >
-            <TimeTableTicks />
+        <LocaleContext.Provider value={locale}>
+          <View style={contentContainerStyle}>
+            {!disableHeader && (
+              <View style={[styles.weekdayRow, headerStyle, weekdayStyles]}>
+                <View style={styles.placeholder} />
+                <ScrollView
+                  scrollEnabled={false}
+                  ref={weekdayScrollRef}
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                >
+                  <WeekdayText
+                    textStyles={weekdayTextStyles}
+                    cellStyles={weekdayCellStyles}
+                    textHighlightStyles={weekdayTextHighlightStyles}
+                  />
+                </ScrollView>
+              </View>
+            )}
             <ScrollView
-              horizontal
-              onScroll={onHorizontalScroll}
-              scrollEventThrottle={16}
-              ref={courseHorizontalScrollRef}
-              contentContainerStyle={styles.courseList}
-              showsHorizontalScrollIndicator={false}
+              ref={courseVerticalScrollRef}
+              contentContainerStyle={styles.courseContainer}
+              showsVerticalScrollIndicator={false}
               onContentSizeChange={() => {
-                weekendEvent &&
-                  courseHorizontalScrollRef?.current?.scrollTo({
-                    x: 2 * cellWidth,
+                if (earlistGrid !== numOfHours) {
+                  courseVerticalScrollRef?.current?.scrollTo({
+                    y: earlistGrid * cellHeight,
                   });
+                }
               }}
             >
-              <TimeTableGrid />
-              {!disableTicker && <TimeIndicator />}
-              {events.map((event, i) => (
-                <EventCard
-                  key={`${event.courseId}-${i}-${event.day}`}
-                  event={{
-                    ...event,
-                    color: event.color || eventColors[i % eventColors.length],
-                  }}
-                  onPress={eventOnPress && (() => eventOnPress(event))}
-                  backgroundColor={
-                    contentContainerStyle?.backgroundColor || theme.background
-                  }
-                />
-              ))}
+              <TimeTableTicks />
+              <ScrollView
+                horizontal
+                onScroll={onHorizontalScroll}
+                scrollEventThrottle={16}
+                ref={courseHorizontalScrollRef}
+                contentContainerStyle={styles.courseList}
+                showsHorizontalScrollIndicator={false}
+                onContentSizeChange={() => {
+                  weekendEvent &&
+                    courseHorizontalScrollRef?.current?.scrollTo({
+                      x: 2 * cellWidth,
+                    });
+                }}
+              >
+                <TimeTableGrid />
+                {!disableTicker && <TimeIndicator />}
+                {events.map((event, i) => (
+                  <EventCard
+                    key={`${event.courseId}-${i}-${event.day}`}
+                    event={{
+                      ...event,
+                      color: event.color || eventColors[i % eventColors.length],
+                    }}
+                    onPress={eventOnPress && (() => eventOnPress(event))}
+                    backgroundColor={
+                      contentContainerStyle?.backgroundColor || theme.background
+                    }
+                    showBorder={showBorder}
+                  />
+                ))}
+              </ScrollView>
             </ScrollView>
-          </ScrollView>
-        </View>
+          </View>
+        </LocaleContext.Provider>
       </ThemeContext.Provider>
     </ConfigsContext.Provider>
   );
@@ -153,8 +181,8 @@ const getStyles = ({ timeTicksWidth, theme }) =>
   StyleSheet.create({
     weekdayRow: {
       flexDirection: 'row',
-      height: 32,
-      backgroundColor: theme.primary,
+      // height: 32,
+      // backgroundColor: theme.primary,
     },
     placeholder: {
       width: timeTicksWidth,

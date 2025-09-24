@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Alert, StatusBar, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import TimeTable from '@mikezzb/react-native-timetable';
+import TimeTable from '@nextensions/react-native-timetable';
 
 const eventGroups = [
   {
@@ -151,18 +151,23 @@ export default function App() {
         <StatusBar backgroundColor="rgba(21,101,192,1)" />
         <View style={styles.container}>
           <TimeTable
+            configs={{
+              startHour: 7,
+              endHour: 17,
+              numOfDays: 5,
+              numOfDaysPerPage: 5,
+            }}
             eventGroups={eventGroups}
-            // events={events}
-            // disableHeader
-            // disableTicker
-            // configs={{
-            //   numOfDays: 6,
-            //   numOfDaysPerPage: 6,
-            // }}
             eventOnPress={(event) => {
               Alert.alert(`${JSON.stringify(event)}`);
               console.log(eventGroups[event.groupIndex]); // only for eventGroups
             }}
+            weekdayStyles={styles.weekdayStyles}
+            weekdayTextStyles={styles.weekdayTextStyles}
+            weekdayTextHighlightStyles={styles.weekdayTextHighlight}
+            weekdayCellStyles={styles.weekdayCellStyles}
+            showBorder={true}
+            locale="th"
           />
         </View>
       </SafeAreaView>
@@ -176,5 +181,37 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
+  },
+  weekdayStyles: {
+    backgroundColor: 'rgba(255, 103, 33, 1)',
+
+    shadowOffset: {
+      width: 0,
+      height: 8,
+    },
+    shadowOpacity: 1,
+    shadowRadius: 10,
+
+    elevation: 0,
+    shadowColor: 'rgba(18, 24, 35, 0.3)',
+    zIndex: 1000,
+  },
+  weekdayTextStyles: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: 'white',
+    justifyContent: 'center',
+    alignItems: 'center',
+    opacity: 0.7,
+  },
+  contentContainerStyle: {
+    height: '200%',
+  },
+  weekdayCellStyles: {
+    paddingVertical: 20,
+  },
+  weekdayTextHighlight: {
+    opacity: 1,
+    fontSize: 20,
   },
 });

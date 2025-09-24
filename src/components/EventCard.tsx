@@ -9,17 +9,27 @@ import { ConfigsContext } from './TimeTable';
 type EventCardProps = {
   event: Event;
   backgroundColor: string;
+  showBorder: boolean;
   onPress?: (...args: any[]) => any;
 };
 
-const EventCard: FC<EventCardProps> = ({ event, onPress, backgroundColor }) => {
+const EventCard: FC<EventCardProps> = ({
+  event,
+  onPress,
+  backgroundColor,
+  showBorder,
+}) => {
   const configs = useContext(ConfigsContext);
   const styles = getStyles(event, configs, backgroundColor);
 
   return (
     <TouchableOpacity
       activeOpacity={0.7}
-      style={[styles.courseCard, styles.innerCard]}
+      style={[
+        styles.courseCard,
+        styles.innerCard,
+        showBorder && styles.innerCardBorder,
+      ]}
       onPress={onPress}
     >
       <Text style={styles.courseCardTitle} ellipsizeMode="clip">
@@ -56,6 +66,10 @@ const getStyles = (event: Event, configs: Configs, backgroundColor: string) => {
       borderRadius: 4,
       padding: 4,
       backgroundColor: bgColor,
+    },
+    innerCardBorder: {
+      borderWidth: 1,
+      borderColor: event.color,
     },
     courseCardTitle: {
       fontSize: 10,
