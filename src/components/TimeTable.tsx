@@ -35,6 +35,7 @@ type TimeTableProps = {
   weekdayTextHighlightStyles?: TextStyle;
   showBorder?: boolean;
   locale?: LocaleKey;
+  backgroundColor?: string;
 };
 
 export const ThemeContext = createContext<typeof THEME>(null);
@@ -60,6 +61,7 @@ const TimeTable: FC<TimeTableProps> = ({
   weekdayTextHighlightStyles,
   showBorder,
   locale = DEFAULT_LOCALE,
+  backgroundColor,
 }) => {
   const weekdayScrollRef = useRef<null | ScrollView>(null);
   const courseHorizontalScrollRef = useRef<null | ScrollView>(null);
@@ -137,7 +139,7 @@ const TimeTable: FC<TimeTableProps> = ({
                 }
               }}
             >
-              <TimeTableTicks />
+              <TimeTableTicks backgroundColor={backgroundColor} />
               <ScrollView
                 horizontal
                 onScroll={onHorizontalScroll}
@@ -152,7 +154,7 @@ const TimeTable: FC<TimeTableProps> = ({
                     });
                 }}
               >
-                <TimeTableGrid />
+                <TimeTableGrid backgroundColor={backgroundColor} />
                 {!disableTicker && <TimeIndicator />}
                 {events.map((event, i) => (
                   <EventCard
@@ -181,8 +183,6 @@ const getStyles = ({ timeTicksWidth, theme }) =>
   StyleSheet.create({
     weekdayRow: {
       flexDirection: 'row',
-      // height: 32,
-      // backgroundColor: theme.primary,
     },
     placeholder: {
       width: timeTicksWidth,

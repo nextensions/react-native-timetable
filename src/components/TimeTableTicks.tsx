@@ -3,12 +3,14 @@ import { View, Text, StyleSheet } from 'react-native';
 import type { Configs } from '../types';
 import { ConfigsContext } from './TimeTable';
 
-const TimeTableTicks: FC = () => {
+const TimeTableTicks: FC<{ backgroundColor?: string }> = ({
+  backgroundColor,
+}) => {
   const configs = useContext(ConfigsContext);
   const { startHour, endHour } = configs;
   const styles = getStyles(configs);
   return (
-    <View style={styles.timeTableTicks}>
+    <View style={[styles.timeTableTicks, { backgroundColor: backgroundColor }]}>
       {Array.from(
         { length: endHour - startHour + 1 },
         (_, i) => startHour + i
@@ -31,6 +33,7 @@ const getStyles = (configs: Configs) =>
       marginTop: -12,
       width: configs.timeTicksWidth,
       minWidth: configs.timeTicksWidth,
+      backgroundColor: 'green',
     },
     timeLineText: {
       marginTop: 1,

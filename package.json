@@ -37,7 +37,10 @@
     "ios",
     "android"
   ],
-  "repository": "https://github.com/nextensions/react-native-timetable",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nextensions/react-native-timetable.git"
+  },
   "author": "nextensions <nextensions.io@gmail.com> (https://github.com/nextensions)",
   "license": "MIT",
   "bugs": {

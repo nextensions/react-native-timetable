@@ -21,14 +21,16 @@ const TimeTableGridStroke: FC<any> = ({
   />
 );
 
-const TimeTableGrid: FC = () => {
+const TimeTableGrid: FC<{ backgroundColor?: string }> = ({
+  backgroundColor,
+}) => {
   const { text } = useContext(ThemeContext);
   const { cellHeight, cellWidth, numOfDays, numOfHours } =
     useContext(ConfigsContext);
   const styles = getStyles(cellWidth * numOfDays, cellHeight * numOfHours);
   const stroke = addOpacity(text, 0.05);
   return (
-    <View style={styles.gridContainer}>
+    <View style={[styles.gridContainer, { backgroundColor: backgroundColor }]}>
       {Array.from({ length: numOfHours }, (_, i) => i).map((index) => (
         <TimeTableGridStroke
           key={index}
@@ -58,6 +60,7 @@ const getStyles = (width, height) =>
     gridContainer: {
       width,
       height,
+      backgroundColor: 'blue',
     },
   });
 

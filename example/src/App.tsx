@@ -169,6 +169,7 @@ export default function App() {
             weekdayCellStyles={styles.weekdayCellStyles}
             showBorder={true}
             locale="th"
+            backgroundColor="#5AC8FA"
           />
         </View>
       </SafeAreaView>
@@ -214,5 +215,8 @@ const styles = StyleSheet.create({
   weekdayTextHighlight: {
     opacity: 1,
     fontSize: 20,
+  },
+  timeTable: {
+    backgroundColor: 'rgba(18, 24, 35, 0.3)',
   },
 });
